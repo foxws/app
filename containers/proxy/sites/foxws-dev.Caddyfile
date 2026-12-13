@@ -1,0 +1,20 @@
+# The routes of the development units (containers/quadlets/development)
+# for the Pods proxy, without installing them through Pods. Copy this to
+# ~/.config/pods-proxy/sites/, and set the hostnames in the proxy's drop-in
+# (containers/quadlets/development/foxws-dev-proxy.conf). They must match
+# APP_URL, VITE_HMR_HOST and MAILPIT_UI_HOST in your .env.
+
+{$PROXY_SCHEME:https}://{$FOXWS_DEV_HOST} {
+	encode zstd gzip
+	reverse_proxy systemd-foxws-dev:8000
+}
+
+# Vite dev server, for hot module replacement
+{$PROXY_SCHEME:https}://{$FOXWS_DEV_VITE_HOST} {
+	reverse_proxy systemd-foxws-dev-vite:5173
+}
+
+# Mailpit's web UI, which shows the mail the app sends
+{$PROXY_SCHEME:https}://{$FOXWS_DEV_MAIL_HOST} {
+	reverse_proxy systemd-foxws-dev-mailpit:8025
+}

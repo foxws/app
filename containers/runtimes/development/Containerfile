@@ -20,7 +20,6 @@ ARG PNPM_VERSION=12
 ENV DEBIAN_FRONTEND=noninteractive
 ENV TZ=UTC
 ENV LANG=C.UTF-8
-ENV APP_USER="docker"
 ENV PNPM_HOME="/home/docker/.local/share/pnpm"
 ENV PATH="${PATH}:${PNPM_HOME}"
 
@@ -78,9 +77,12 @@ RUN ln -snf /usr/share/zoneinfo/${TZ} /etc/localtime && echo ${TZ} > /etc/timezo
 # The non-root user. /config and /data are where FrankenPHP's Caddy keeps
 # its state (XDG_CONFIG_HOME and XDG_DATA_HOME in the official image). pnpm
 # runs as root here, so chown what it writes for the "docker" user.
+# ~/.config exists for the devcontainer's mounts below it, such as
+# ~/.config/cloud: otherwise Podman creates it as root, and gh can't add
+# ~/.config/gh next to them.
 RUN groupadd -o -g "${GID}" docker \
     && useradd -o -u "${UID}" -g docker -d /home/docker -s /bin/bash -m docker \
-    && mkdir -p /app /cache /config /data ${PNPM_HOME}/store /home/docker/.cache/composer /home/docker/.cache/pnpm \
+    && mkdir -p /app /cache /config /data ${PNPM_HOME}/store /home/docker/.cache/composer /home/docker/.cache/pnpm /home/docker/.config \
     && pnpm config set store-dir ${PNPM_HOME}/store \
     && chown -R docker:docker /app /cache /config /data /home/docker
 

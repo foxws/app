@@ -17,6 +17,15 @@ sources:
 # The development units read .env from your checkout, so there are no
 # secrets to enter.
 
+# Pods asks where your checkout is when installing, ~/projects/app unless
+# you change it, and writes local drop-ins for another folder: the volume's
+# Device= and the build's paths.
+volumes:
+  foxws-dev-source:
+    label: Checkout
+    description: Your checkout of this app, mounted into the containers as /app
+    build: foxws-dev
+
 # Steps the application page in Pods offers once the units are up. Each one
 # runs in the container of a Quadlet, and is safe to run again.
 after_install:
@@ -34,8 +43,9 @@ after_update:
     user: docker
     command: php artisan migrate --force --no-interaction
 
-# The containers the Pods proxy can give a hostname. Pods asks for the
-# hostnames when installing; they must match APP_URL, VITE_HMR_HOST and
+# The containers the Pods proxy can give a hostname, in place of copying
+# containers/proxy/sites/foxws-dev.Caddyfile. Pods asks for the hostnames
+# when installing; they must match APP_URL, VITE_HMR_HOST and
 # MAILPIT_UI_HOST in your .env. Leave one empty for no route.
 routes:
   app:
@@ -47,3 +57,12 @@ routes:
   mail:
     upstream: systemd-foxws-dev-mailpit:8025
     description: Mailpit's web UI (MAILPIT_UI_HOST)
+
+# Optional: pause the queue worker while nobody visits the app, and start it
+# again on the next visit through the Pods proxy. Queued jobs wait in Valkey
+# meanwhile. The scheduler keeps running, and so does Vite: once it stops,
+# Laravel looks for a production build, so the first page would fail.
+suspend:
+  containers:
+    - foxws-dev-queue
+  after: 60min

@@ -36,7 +36,7 @@ resources/js/
 
 ## Running it locally
 
-You'll need PHP 8.5 or newer, Node 24 with pnpm, PostgreSQL 19 and Valkey (or Redis). Development here runs in rootless Podman containers: [Pods](https://github.com/foxws/pods) installs the Quadlets in `containers/quadlets/development` as `foxws-dev`, as described in `pods.yml`. VS Code can open the checkout in the devcontainer in `containers/devcontainer`. Any other setup with those services works too.
+You'll need PHP 8.5 or newer, Node 24 with pnpm, PostgreSQL 19 and Valkey (or Redis). Development here runs in rootless Podman containers: [Pods](https://github.com/foxws/pods) installs the Quadlets in `containers/quadlets/development` as `foxws-dev`, as described in `pods.yml`. Without Pods, install them with `podman quadlet install --application=foxws-dev containers/quadlets/development`, and give the Pods proxy `containers/proxy/sites/foxws-dev.Caddyfile` and the drop-in `foxws-dev-proxy.conf`. VS Code can open the checkout in the devcontainer in `containers/devcontainer`. Any other setup with those services works too.
 
 ```sh
 composer run setup
