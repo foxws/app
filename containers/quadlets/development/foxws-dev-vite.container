@@ -14,6 +14,7 @@ AutoUpdate=local
 HealthCmd=none
 Environment=APP_COMMAND="pnpm run dev -- --host=0.0.0.0"
 UserNS=keep-id
+ShmSize=128m
 Volume=foxws-dev-source.volume:/app:rw,z
 Network=foxws-dev.network
 NetworkAlias=systemd-foxws-vite

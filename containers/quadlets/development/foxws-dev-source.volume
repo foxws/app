@@ -2,8 +2,10 @@
 # Your checkout of this app, mounted into the app, the queue worker, the
 # scheduler and Vite as /app. If it isn't in ~/projects/app, override
 # Device= with a foxws-dev-source.volume.d/ drop-in (and foxws-dev.build's
-# paths). The volume is created once, so remove it ("podman volume rm
-# foxws-dev-source") after changing the path.
+# paths). Pods asks for the folder when installing and writes those
+# drop-ins itself (volumes: in pods.yml). The volume is created once, so
+# remove it ("podman volume rm foxws-dev-source") after changing the path,
+# or use Move on the Folders card of the application page in Pods.
 # Removing it never deletes your checkout.
 VolumeName=foxws-dev-source
 Label=foxws-dev-source

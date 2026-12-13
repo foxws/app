@@ -1,5 +1,7 @@
 [Unit]
 Description=Laravel App (Octane, development)
+# Runs the app from your checkout, with the queue worker, the scheduler,
+# Vite, PostgreSQL, Valkey and Mailpit.
 Requires=foxws-dev-pgsql.container foxws-dev-valkey.container
 After=foxws-dev-pgsql.container foxws-dev-valkey.container
 Wants=foxws-dev-mailpit.container foxws-dev-queue.container foxws-dev-schedule.container foxws-dev-vite.container
@@ -20,6 +22,9 @@ Volume=foxws-dev-data.volume:/data:rw
 Volume=foxws-dev-cache.volume:/cache:rw
 Network=foxws-dev.network
 NetworkAlias=systemd-foxws
+# Reach it through the Pods proxy (see containers/proxy/sites/foxws-dev.Caddyfile),
+# or publish it on this machine with a drop-in, such as
+# foxws-dev.container.d/port.conf with [Container] and PublishPort=127.0.0.1:8000:8000.
 ExposeHostPort=8000
 Notify=healthy
 HealthStartupCmd=curl -fsS -o /dev/null http://127.0.0.1:8000/up

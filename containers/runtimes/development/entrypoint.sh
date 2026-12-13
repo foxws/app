@@ -13,6 +13,19 @@ log() {
     echo "[$type] $message"
 }
 
+# A setting from the container's environment (a unit's Environment=), else
+# from /app/.env, else DEFAULT.
+env_setting() {
+    local name="$1" default="$2"
+    local value="${!name:-}"
+
+    if [ -z "${value}" ]; then
+        value="$(grep -E "^${name}=" /app/.env | tail -n 1 | cut -d= -f2- | tr -d "\"' " || true)"
+    fi
+
+    echo "${value:-${default}}"
+}
+
 # Set up SQLite database
 if [ ! -f "/app/database/database.sqlite" ]; then
     log "INFO" "Creating SQLite database..."
@@ -26,6 +39,17 @@ if [ ! -f "/app/.env" ]; then
 fi
 
 log "INFO" "Loading runtime environment configuration from /app/.env..."
+
+# PHP's memory limit, which php-development.ini reads from PHP_MEMORY_LIMIT.
+# 4096M by default, since the tools run here too, such as PHPStan.
+PHP_MEMORY_LIMIT="$(env_setting PHP_MEMORY_LIMIT 4096M)"
+
+if [[ ! "${PHP_MEMORY_LIMIT}" =~ ^([1-9][0-9]*[KMG]?|-1)$ ]]; then
+    log "ERROR" "PHP_MEMORY_LIMIT must be a size such as 512M, or -1 for no limit."
+    exit 1
+fi
+
+export PHP_MEMORY_LIMIT
 
 # Ensure APP_KEY is provided in runtime configuration
 if ! grep -q '^APP_KEY=.' /app/.env && [ -z "${APP_KEY:-}" ]; then
@@ -55,6 +79,21 @@ for file in "${!STALE_CACHES[@]}"; do
         ${PHP_CLI} "${STALE_CACHES[$file]}"
     fi
 done
+
+# FrankenPHP's default ("auto") starts two Octane workers per CPU core, each
+# holding a booted app. Four serve a page's deferred props in parallel, at a
+# fraction of the memory.
+if [[ "${APP_COMMAND}" == *octane:frankenphp* ]]; then
+    OCTANE_WORKERS="$(env_setting OCTANE_WORKERS 4)"
+    OCTANE_MAX_REQUESTS="$(env_setting OCTANE_MAX_REQUESTS 500)"
+
+    if [[ ! "${OCTANE_WORKERS}" =~ ^([1-9][0-9]*|auto)$ ]] || [[ ! "${OCTANE_MAX_REQUESTS}" =~ ^[1-9][0-9]*$ ]]; then
+        log "ERROR" "OCTANE_WORKERS must be a positive number or auto, and OCTANE_MAX_REQUESTS a positive number."
+        exit 1
+    fi
+
+    APP_COMMAND+=" --workers=${OCTANE_WORKERS} --max-requests=${OCTANE_MAX_REQUESTS}"
+fi
 
 # Run the provided command
 log "INFO" "Starting command..."
