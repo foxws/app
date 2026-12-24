@@ -21,6 +21,7 @@ NetworkAlias=systemd-foxws-vite
 ExposeHostPort=5173
 
 [Service]
+SuccessExitStatus=143
 Restart=always
 RestartSec=5
 TimeoutStartSec=120

@@ -24,7 +24,8 @@ _ide_helper.php
 !/.vscode/extensions.json
 !/.vscode/mcp.json
 !/.vscode/settings.json
-/.zed
+/.zed/*
+!/.zed/settings.json
 /.devcontainer
 /bootstrap/ssr
 /node_modules

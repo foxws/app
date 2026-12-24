@@ -1,0 +1,56 @@
+name: Audit
+
+# Fails when a locked package has a known security advisory. It runs every day too, since
+# advisories appear without a change here, and only on pull requests that change the packages,
+# so a new advisory doesn't block unrelated ones.
+
+on:
+    push:
+        branches:
+            - main
+        paths: &paths
+            - composer.lock
+            - pnpm-lock.yaml
+            - .github/workflows/audit.yml
+    pull_request:
+        paths: *paths
+    schedule:
+        - cron: '17 6 * * *'
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: audit-${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    audit:
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        name: Audit
+
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+            - name: Setup PHP
+              uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+              with:
+                  php-version: 8.5
+                  coverage: none
+
+            - name: Audit Composer packages
+              run: composer audit --locked
+
+            - name: Setup Vite+
+              if: ${{ !cancelled() }}
+              uses: voidzero-dev/setup-vp@18364cd6654b7cbd8e66ce9e864c858e19681f28 # v1.23.1
+              with:
+                  node-version: 24
+                  run-install: false
+
+            - name: Audit pnpm packages
+              if: ${{ !cancelled() }}
+              run: vp pm audit
