@@ -39,6 +39,6 @@
         "typescript": "^6.0.3",
         "vite": "catalog:",
         "vite-plus": "catalog:",
-        "vue-tsc": "^3.4.1"
+        "vue-tsc": "^3.4.4"
     }
 }
