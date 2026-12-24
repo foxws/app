@@ -135,6 +135,7 @@ export default defineConfig(({ mode }) => {
         '.github',
         '.mcp.json',
         '.vscode/mcp.json',
+        '.zed/settings.json',
         '/AGENTS.md',
         '/CLAUDE.md',
         'boost.json',
