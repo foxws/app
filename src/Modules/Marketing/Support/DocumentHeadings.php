@@ -95,8 +95,8 @@ final class DocumentHeadings
 
     /**
      * Cross-references between docs are written as relative markdown
-     * filenames (e.g. `href="installation.md"`), which only resolve on
-     * GitHub — rewrite them to the sibling document's real page.
+     * filenames (e.g. `href="installation.md#usage"`), which only resolve on
+     * GitHub — rewrite them to the sibling document's real page, keeping the anchor.
      *
      * @param  array<string, string>  $links
      */
@@ -108,10 +108,11 @@ final class DocumentHeadings
 
         foreach (iterator_to_array($dom->getElementsByTagName('a')) as $anchor) {
             /** @var DOMElement $anchor */
-            $href = ltrim($anchor->getAttribute('href'), './');
+            [$path, $fragment] = array_pad(explode('#', $anchor->getAttribute('href'), 2), 2, null);
+            $path = ltrim((string) $path, './');
 
-            if (isset($links[$href])) {
-                $anchor->setAttribute('href', $links[$href]);
+            if (isset($links[$path])) {
+                $anchor->setAttribute('href', $links[$path].($fragment !== null ? "#{$fragment}" : ''));
             }
         }
     }

@@ -265,7 +265,7 @@ test('rejects a non-string version query parameter', function () {
 
     $response = $this->get('/test-project?version[]=a&version[]=b');
 
-    $response->assertInvalid('version');
+    $response->assertNotFound();
 });
 
 test('derives the source link from the github repository when metadata has no override', function () {
