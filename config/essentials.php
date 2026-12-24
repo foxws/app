@@ -19,6 +19,7 @@ use Foxws\Essentials\Configurables\ModelShouldBeStrict;
 use Foxws\Essentials\Configurables\PreventStrayRequests;
 use Foxws\Essentials\Configurables\ProhibitDestructiveCommands;
 use Foxws\Essentials\Configurables\ResourceWithoutWrapping;
+use Foxws\Essentials\Configurables\SetTrustedProxies;
 
 return [
 
@@ -48,7 +49,22 @@ return [
         PreventStrayRequests::class,
         ProhibitDestructiveCommands::class,
         ResourceWithoutWrapping::class,
+        SetTrustedProxies::class,
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Trusted Proxies
+    |--------------------------------------------------------------------------
+    |
+    | Whose X-Forwarded-For, -Port and -Proto headers are believed: addresses
+    | or networks separated by commas, "private_ranges", or "*" for any.
+    | "auto" is "*" on Laravel Cloud and "private_ranges" elsewhere.
+    | X-Forwarded-Host is never trusted.
+    |
+    */
+
+    'trusted_proxies' => env('TRUSTED_PROXIES', 'auto'),
 
     /*
     |--------------------------------------------------------------------------

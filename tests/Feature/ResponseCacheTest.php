@@ -3,6 +3,9 @@
 declare(strict_types=1);
 
 use Domain\Users\Models\User;
+use Foxws\Docs\Database\Factories\DocumentFactory;
+use Foxws\Docs\Database\Factories\ProjectFactory;
+use Foxws\Docs\Database\Factories\VersionFactory;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 
@@ -86,3 +89,14 @@ it('caches links on the configured url, whatever port the request names', functi
     'in the host' => [':1337', []],
     'forwarded' => ['', ['X-Forwarded-Port' => '1337']],
 ]);
+
+it('never caches a redirect to the referer for a version it cannot use', function (string $path) {
+    $project = ProjectFactory::new()->create(['slug' => 'test-project']);
+    $version = VersionFactory::new()->create(['project_id' => $project->id, 'is_default' => true]);
+    DocumentFactory::new()->create(['version_id' => $version->id, 'slug' => 'installation']);
+
+    $this->get("{$path}?version[]=x", ['Referer' => 'https://attacker.example'])->assertNotFound();
+    $this->flushHeaders();
+
+    $this->get("{$path}?version[]=x")->assertNotFound()->assertHeaderMissing('Location');
+})->with(['/test-project', '/test-project/installation']);

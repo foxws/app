@@ -82,13 +82,14 @@ const search = useDebounceFn(async (input: string) => {
     return
   }
 
-  controller = new AbortController()
+  const current = new AbortController()
+  controller = current
   loading.value = true
 
   try {
     const response = await fetch(SearchController.url({ query: { query: term } }), {
       headers: { Accept: 'application/json' },
-      signal: controller.signal,
+      signal: current.signal,
     })
 
     results.value = response.ok ? await response.json() : []
@@ -101,7 +102,10 @@ const search = useDebounceFn(async (input: string) => {
       results.value = []
     }
   } finally {
-    loading.value = false
+    // An aborted search ends while the one that replaced it is still loading.
+    if (controller === current) {
+      loading.value = false
+    }
   }
 }, debounceMs)
 
