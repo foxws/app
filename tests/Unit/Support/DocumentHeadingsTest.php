@@ -75,3 +75,13 @@ it('leaves the libxml error setting as it found it', function () {
 
     libxml_use_internal_errors($previous);
 });
+
+it('keeps the anchor of a cross-reference link', function () {
+    $html = '<p><a href="installation.md#usage">usage</a> <a href="#local">local</a></p>';
+
+    $result = DocumentHeadings::extract($html, links: ['installation.md' => '/docs/installation?version=v1']);
+
+    expect($result['html'])
+        ->toContain('href="/docs/installation?version=v1#usage"')
+        ->toContain('href="#local"');
+});
