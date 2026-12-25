@@ -58,7 +58,7 @@ RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
 # The extensions beyond PHP's own (OPcache is built in) that Laravel, the
 # queue worker (pcntl), Valkey (redis), the PWA icons (exif, gd) and
 # Composer (zip) use
-RUN install-php-extensions @composer \
+RUN install-php-extensions --install-composer \
     bcmath exif gd intl pcntl pdo_pgsql redis zip
 
 # The official image lets frankenphp bind ports below 1024 through a file
