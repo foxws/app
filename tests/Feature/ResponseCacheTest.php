@@ -100,3 +100,55 @@ it('never caches a redirect to the referer for a version it cannot use', functio
 
     $this->get("{$path}?version[]=x")->assertNotFound()->assertHeaderMissing('Location');
 })->with(['/test-project', '/test-project/installation']);
+
+it('serves the cached page for an unknown query string, without storing another copy', function (string $url) {
+    $project = ProjectFactory::new()->create(['slug' => 'test-project']);
+    $version = VersionFactory::new()->create(['project_id' => $project->id, 'is_default' => true]);
+    DocumentFactory::new()->create(['version_id' => $version->id, 'slug' => 'installation']);
+
+    $path = parse_url($url, PHP_URL_PATH);
+
+    // Asked for first, it must not become the page that everyone else gets.
+    $this->get($url)->assertOk()->assertHeader('X-Cache-Status', 'MISS');
+
+    $clean = $this->get($path)->assertOk()->assertHeader('X-Cache-Status', 'MISS');
+    expect($clean->inertiaPage()['url'])->toBe($path);
+
+    $this->get($url)->assertOk()->assertHeader('X-Cache-Status', 'HIT')->assertDontSee('junk');
+})->with([
+    '/?junk=1',
+    '/?utm_source=junk',
+    '/test-project?junk[]=1',
+    '/test-project/installation?junk=1&b=2',
+]);
+
+it('never stores a version the project does not have', function () {
+    $project = ProjectFactory::new()->create(['slug' => 'test-project']);
+    $version = VersionFactory::new()->create(['project_id' => $project->id, 'is_default' => true, 'name' => '1.0.0']);
+    DocumentFactory::new()->create(['version_id' => $version->id, 'slug' => 'installation']);
+
+    $this->get('/test-project?version=nope')->assertOk();
+    $this->get('/test-project?version=nope')->assertOk()->assertHeader('X-Cache-Status', 'MISS');
+});
+
+it('caches each existing version under its own key', function () {
+    $project = ProjectFactory::new()->create(['slug' => 'test-project']);
+
+    foreach (['1.0.0' => true, 'latest' => false] as $name => $isDefault) {
+        $version = VersionFactory::new()->create(['project_id' => $project->id, 'is_default' => $isDefault, 'name' => $name]);
+        DocumentFactory::new()->create(['version_id' => $version->id, 'slug' => 'installation']);
+    }
+
+    $this->get('/test-project')->assertOk()->assertHeader('X-Cache-Status', 'MISS');
+    $this->get('/test-project?version=latest')->assertOk()->assertHeader('X-Cache-Status', 'MISS');
+
+    $cached = $this->get('/test-project?version=latest')->assertOk()->assertHeader('X-Cache-Status', 'HIT');
+
+    expect($cached->getContent())->toContain('version=latest');
+});
+
+it('does not store a page under another spelling of its path', function (string $path) {
+    $this->call('GET', $path)->assertOk();
+    $this->call('GET', '/terms')->assertOk()->assertHeader('X-Cache-Status', 'MISS');
+    $this->call('GET', $path)->assertOk()->assertHeader('X-Cache-Status', 'HIT');
+})->with(['/%74erms']);
