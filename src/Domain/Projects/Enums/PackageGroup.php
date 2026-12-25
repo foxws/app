@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Enums;
 
-use Domain\Shared\Contracts\Enumerable;
+use Foxws\Essentials\Contracts\Enumerable;
 
 /**
  * The homepage package sections, in the order they're shown. A package
