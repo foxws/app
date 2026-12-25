@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "4b809cac23a874d7a89b3ce1ac0f1849",
+    "content-hash": "3797532228c46631e0ae2bcd475092d4",
     "packages": [
         {
             "name": "brick/math",
@@ -650,16 +650,16 @@
         },
         {
             "name": "foxws/laravel-docs",
-            "version": "v2.0.1",
+            "version": "v2.0.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/foxws/laravel-docs.git",
-                "reference": "926fc6de7848c6f345db15fd7d35e29cef9bf683"
+                "reference": "3b9b2dcd057bbdfcd4e3f65daa19e741fb8c0465"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/foxws/laravel-docs/zipball/926fc6de7848c6f345db15fd7d35e29cef9bf683",
-                "reference": "926fc6de7848c6f345db15fd7d35e29cef9bf683",
+                "url": "https://api.github.com/repos/foxws/laravel-docs/zipball/3b9b2dcd057bbdfcd4e3f65daa19e741fb8c0465",
+                "reference": "3b9b2dcd057bbdfcd4e3f65daa19e741fb8c0465",
                 "shasum": ""
             },
             "require": {
@@ -724,7 +724,7 @@
             ],
             "support": {
                 "issues": "https://github.com/foxws/laravel-docs/issues",
-                "source": "https://github.com/foxws/laravel-docs/tree/v2.0.1"
+                "source": "https://github.com/foxws/laravel-docs/tree/v2.0.2"
             },
             "funding": [
                 {
@@ -732,8 +732,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-22T20:45:19+00:00",
-            "published-time": "2026-11-23T09:21:05+00:00"
+            "time": "2026-12-25T11:54:47+00:00",
+            "published-time": "2026-12-25T11:59:05+00:00"
         },
         {
             "name": "foxws/laravel-essentials",

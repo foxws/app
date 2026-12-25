@@ -14,7 +14,7 @@
     "require": {
         "php": "^8.5",
         "foxws/laravel-ddd": "^2.0.2",
-        "foxws/laravel-docs": "^2.0.1",
+        "foxws/laravel-docs": "^2.0.2",
         "foxws/laravel-essentials": "^3.4",
         "foxws/laravel-pwa": "^3.1",
         "foxws/laravel-scout-builder": "^2.2.1",
