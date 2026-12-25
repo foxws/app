@@ -1,10 +1,10 @@
 <?php
 
-use Spatie\ResponseCache\CacheProfiles\CacheAllSuccessfulGetRequests;
-use Spatie\ResponseCache\Hasher\DefaultHasher;
 use Spatie\ResponseCache\Replacers\CsrfTokenReplacer;
 use Spatie\ResponseCache\Serializers\JsonSerializer;
 use Support\Csp\Replacers\NonceReplacer;
+use Support\ResponseCache\CacheKnownUrls;
+use Support\ResponseCache\KnownUrlHasher;
 
 return [
     /*
@@ -104,21 +104,6 @@ return [
     ],
 
     /*
-     * These query parameters will be ignored when generating
-     * the cache key. This is useful for ignoring tracking
-     * parameters like UTM tags, gclid and also fbclid.
-     */
-    'ignored_query_parameters' => [
-        'utm_source',
-        'utm_medium',
-        'utm_campaign',
-        'utm_term',
-        'utm_content',
-        'gclid',
-        'fbclid',
-    ],
-
-    /*
      * Requests containing any of these headers will bypass cache reads
      * and writes, with both regular and flexible caching. This prevents
      * full-page responses from being served to Livewire and Inertia requests.
@@ -131,16 +116,17 @@ return [
 
     /*
      * The given class determines if a request should be cached.
-     * By default all successful GET-requests will be cached.
-     * You can provide your own by using the CacheProfile.
+     * Only known URLs are stored, so made-up query strings
+     * can't fill the cache.
      */
-    'cache_profile' => CacheAllSuccessfulGetRequests::class,
+    'cache_profile' => CacheKnownUrls::class,
 
     /*
      * This class is responsible for generating a hash for
      * a request. Used for looking up cached responses.
+     * It ignores every query parameter except version.
      */
-    'hasher' => DefaultHasher::class,
+    'hasher' => KnownUrlHasher::class,
 
     /*
      * This class is responsible for serializing responses.
