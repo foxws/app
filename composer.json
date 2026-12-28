@@ -16,7 +16,7 @@
         "foxws/laravel-ddd": "^2.0.2",
         "foxws/laravel-docs": "^2.0.2",
         "foxws/laravel-essentials": "^3.4",
-        "foxws/laravel-pwa": "^3.1",
+        "foxws/laravel-pwa": "^3.1.1",
         "foxws/laravel-scout-builder": "^2.2.1",
         "inertiajs/inertia-laravel": "^3.8.0",
         "laravel/framework": "^13.49.0",
@@ -33,7 +33,7 @@
         "spatie/laravel-sitemap": "^8.2.2"
     },
     "require-dev": {
-        "barryvdh/laravel-ide-helper": "^3.8",
+        "barryvdh/laravel-ide-helper": "^3.9",
         "fakerphp/faker": "^1.24.1",
         "larastan/larastan": "^3.16.0",
         "laravel/boost": "^2.11.2",
