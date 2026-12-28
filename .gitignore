@@ -22,6 +22,7 @@ _ide_helper.php
 /.remember
 /.vscode/*
 !/.vscode/extensions.json
+!/.vscode/launch.json
 !/.vscode/mcp.json
 !/.vscode/settings.json
 /.zed/*
