@@ -192,8 +192,7 @@ const { activeGroup, filter, packages, chips, visiblePackages, resetFilters } = 
         <span
           v-if="filter"
           class="font-mono text-sm text-neutral-50"
-          >{{ filter }}</span
-        ><template v-else>this filter</template>.
+          >{{ filter }}</span><template v-else>this filter</template>.
       </p>
 
       <UButton
