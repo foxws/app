@@ -51,6 +51,20 @@ php artisan docs:projects:add laravel-docs "Laravel Docs" --github=foxws/laravel
 
 `--sync` registers a `latest` version tracking `main` as the default and syncs it right away. Use `docs:versions:add` to register further versions, such as a release tag, or to change the default with `--default`.
 
+### Debugging with Xdebug
+
+Install the [PHP Debug](https://marketplace.visualstudio.com/items?itemName=xdebug.php-debug) extension in VS Code (the devcontainer already has it) and start **Listen for Xdebug** from Run and Debug.
+
+**In the devcontainer**, Xdebug is ready to use. Start a command with `XDEBUG_SESSION=1` to debug it:
+
+```sh
+XDEBUG_SESSION=1 php artisan test --filter=testMethodName
+```
+
+**In the app** (`foxws-dev`), Xdebug is off. Set `XDEBUG_MODE=debug` in `.env`, restart `foxws-dev`, and open the checkout in VS Code on the host. Then add `XDEBUG_TRIGGER=1` to a URL, or use an Xdebug browser extension, to debug that request. You can also add `xdebug_break();` to the code where you want to stop.
+
+Set `XDEBUG_MODE=off` again when you're done, as Xdebug slows down every request.
+
 ## Front matter
 
 Apart from its title, what the site shows about a project comes from the `metadata` in the front matter of its `docs/index.md`, which `docs:sync` copies onto the project. These keys apply to every project:
