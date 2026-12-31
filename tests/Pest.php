@@ -5,6 +5,11 @@ declare(strict_types=1);
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase;
+use Illuminate\Foundation\Testing\WithCachedCommands;
+use Illuminate\Foundation\Testing\WithCachedConfig;
+use Illuminate\Foundation\Testing\WithCachedConnections;
+use Illuminate\Foundation\Testing\WithCachedEvents;
+use Illuminate\Foundation\Testing\WithCachedRoutes;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
@@ -16,7 +21,16 @@ use Tests\CreatesApplication;
 expect()
     ->extend('toBeSameModel', fn (Model $model) => $this->is($model)->toBeTrue());
 
-uses(TestCase::class, CreatesApplication::class, RefreshDatabase::class)
+uses(
+    TestCase::class,
+    CreatesApplication::class,
+    RefreshDatabase::class,
+    WithCachedCommands::class,
+    WithCachedConfig::class,
+    WithCachedConnections::class,
+    WithCachedEvents::class,
+    WithCachedRoutes::class,
+)
     ->beforeEach(function () {
         // Make sure we do not run on production
         throw_if(app()->environment() === 'production');
